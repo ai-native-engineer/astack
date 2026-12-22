@@ -10,6 +10,9 @@ metadata:
     - tool: gs
       check: command -v gs
       install: brew install ghostscript
+    - tool: apple-ocr
+      check: command -v apple-ocr
+      install: uv tool install --python 3.13 apple-vision-utils==1.0.2
 ---
 
 # OCR - 이미지와 스캔 PDF 텍스트 추출
@@ -41,6 +44,10 @@ ocrmypdf --ocr-engine appleocr --appleocr-recognition-mode accurate \
 ```bash
 apple-ocr -l ko "이미지.png"
 ```
+
+- `command -v apple-ocr`가 비면 한 번만 읽을 때는 `uvx --python 3.13 --from apple-vision-utils==1.0.2 apple-ocr -l ko "이미지.png"`로 바로 읽는다. 자주 쓰면 `uv tool install --python 3.13 apple-vision-utils==1.0.2`로 설치한다. 이 패키지는 낡은 `pyobjc`를 고정해 두어 최신 Python에서는 빌드가 실패하므로 `--python`을 생략하지 않는다. 버전은 코드를 읽고 검토한 `1.0.2`로 고정하며, 올릴 때는 코드를 다시 검토한다.
+- 인식한 글자가 한 줄씩 출력되고, 신뢰도까지 필요하면 `-j`를 더한다. 시험에서 한국어 줄과 영어 줄이 모두 `-l ko`로 읽혔다.
+- `uvx`도 설치도 쓸 수 없으면(네트워크가 없을 때 등) 위 `ocrmypdf` 명령에 `--image-dpi 150`을 더해 이미지를 PDF로 만들고(출력 PDF는 `$TMPDIR`에 둔다) `pdftotext -layout`으로 읽는다. 이미지에 해상도 정보가 없어 `--image-dpi`가 없으면 `DpiError`로 멈춘다.
 
 PDF에는 위 PDF 텍스트 레이어 절차를 사용한다.
 
